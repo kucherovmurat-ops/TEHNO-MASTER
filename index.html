@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Склад электроники</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Склад">
+<meta name="theme-color" content="#16202A">
+<style>
+:root{--ink:#16202A;--bg:#E9ECEF;--blue:#1F5FBF;--amb:#E8A200;--mut:#5E6A75;--line:#D3D9DF;--red:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{background:var(--ink);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
+.r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font:800 28px/1 "Avenir Next Condensed","Arial Narrow",Impact,sans-serif}
+.lcd{background:#0B1218;color:#7CFFB2;font:600 12px ui-monospace,Menlo,monospace;padding:4px 8px;border-radius:6px}
+.lcd.off{color:#FFB35C}
+#stat{color:#AEB9C4;font-size:14px;margin:6px 0 10px}
+input,select{width:100%;font:inherit;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+header input{border-color:#4A5866;background:#0B1218;color:#fff}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{flex:1;padding:9px 4px;border-radius:9px;border:1.5px solid #4A5866;background:none;color:#fff;font:600 15px inherit;font-family:inherit}
+.tabs button.on{background:#fff;color:var(--ink);border-color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 14px 2px;max-width:720px;margin:0 auto}
+.chips button{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:6px 14px;font:600 14px inherit;font-family:inherit}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+main{max-width:720px;margin:0 auto;padding:12px 14px 0}
+.it{background:#fff;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.it.out{border-left-color:var(--red)}
+.hd{display:flex;gap:10px;align-items:flex-start}
+.hd .t{flex:1}
+.hd small{display:block;color:var(--mut)}
+.star{background:none;border:0;font-size:26px;line-height:1;padding:0;color:#B9C1C9}.star.on{color:var(--amb)}
+.ed{background:none;border:0;color:var(--blue);font:600 15px inherit;font-family:inherit;padding:0}
+.row2{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px}
+.st{display:flex;align-items:center;gap:12px}
+.st b{font:800 30px/1 "Avenir Next Condensed","Arial Narrow",sans-serif;min-width:34px;text-align:center}
+.st button{width:42px;height:42px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-size:24px}
+.out-t{color:var(--red);font-weight:700;font-size:14px}
+.note{color:var(--mut);font-size:14px;margin-top:6px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:15px;font:700 17px inherit;font-family:inherit}
+.btn.d{background:#fff;color:var(--red);border:1.5px solid var(--red)}.btn.l{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,460px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(10,15,20,.55)}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
+.acts{display:grid;gap:8px;margin-top:16px}
+h2{margin:0;font:800 24px/1.1 "Avenir Next Condensed","Arial Narrow",sans-serif}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+</style></head><body>
+<header>
+ <div class="r"><h1>Склад электроники</h1><span class="lcd" id="net">ОНЛАЙН</span></div>
+ <div id="stat"></div>
+ <input id="q" type="search" placeholder="Поиск по названию или полке">
+ <div class="tabs" id="tabs"></div>
+</header>
+<div class="chips" id="chips"></div>
+<main id="list"></main>
+<div class="bar"><button class="btn" id="add">+ Добавить товар</button></div>
+<dialog id="ed"><form id="ef">
+ <h2 id="et">Товар</h2>
+ <label for="fn">Название</label><input id="fn" required placeholder="Например: Блок питания 65 Вт">
+ <label for="fc">Категория</label><input id="fc" list="cl" placeholder="Например: Блоки питания"><datalist id="cl"></datalist>
+ <label for="fu">Состояние</label><select id="fu"><option value="">Не указано</option><option>Новый</option><option>Б/у</option></select>
+ <label for="fq">Количество</label><input id="fq" type="number" inputmode="numeric" min="0" value="1">
+ <label for="fw">Где лежит</label><input id="fw" placeholder="Например: стеллаж 2, полка 3">
+ <div class="acts"><button class="btn" type="submit">Сохранить</button><button class="btn d" type="button" id="del">Удалить товар</button><button class="btn l" type="button" id="cx">Отмена</button></div>
+</form></dialog>
+<script>
+var KEY="sklad2",tab="all",cat="",editId=null;
+function $(i){return document.getElementById(i)}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function num(v){v=parseInt(v,10);return v>0?v:0}
+function seed(){var s=[["Блок питания 65 Вт","Блоки питания","Б/у",3,"Стеллаж 1, полка 2"],["SSD 512 ГБ","Накопители","Новый",5,"Стеллаж 1, полка 1"],["Оперативная память DDR4 8 ГБ","Память","Б/у",8,"Стеллаж 2, полка 1"],["Материнская плата AM4","Платы","Новый",1,"Стеллаж 3"],["Кулер для процессора","Охлаждение","Новый",0,""]];
+ return{items:s.map(function(x,i){return{id:"s"+i,n:x[0],c:x[1],u:x[2],q:x[3],w:x[4],f:false,d:Date.now()}})}}
+var D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.items)D=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function find(id){return D.items.filter(function(x){return x.id==id})[0]}
+function net(){var o=navigator.onLine;$("net").textContent=o?"ОНЛАЙН":"ОФЛАЙН";$("net").className="lcd"+(o?"":" off")}
+addEventListener("online",net);addEventListener("offline",net);net();
+function render(){
+ var fav=D.items.filter(function(i){return i.f}).length;
+ $("tabs").innerHTML=[["all","Все"],["f","★ Взять"+(fav?" ("+fav+")":"")]].map(function(t){return '<button data-t="'+t[0]+'" class="'+(tab==t[0]?"on":"")+'">'+t[1]+'</button>'}).join("");
+ var cs=[];D.items.forEach(function(i){if(i.c&&cs.indexOf(i.c)<0)cs.push(i.c)});cs.sort();
+ if(cat&&cs.indexOf(cat)<0)cat="";
+ $("chips").style.display=cs.length?"flex":"none";
+ $("chips").innerHTML=[""].concat(cs).map(function(c){return '<button data-c="'+esc(c)+'" class="'+(cat==c?"on":"")+'">'+(c?esc(c):"Все категории")+'</button>'}).join("");
+ $("cl").innerHTML=cs.map(function(c){return '<option value="'+esc(c)+'">'}).join("");
+ $("stat").textContent="Товаров: "+D.items.length+" · Нет в наличии: "+D.items.filter(function(i){return i.q<=0}).length;
+ var q=$("q").value.trim().toLowerCase();
+ var L=D.items.filter(function(i){
+  if(tab=="f"&&!i.f)return false;
+  if(cat&&i.c!=cat)return false;
+  return !q||(i.n+" "+(i.c||"")+" "+(i.u||"")+" "+(i.w||"")).toLowerCase().indexOf(q)>-1});
+ L.sort(function(x,y){return x.n.localeCompare(y.n,"ru")});
+ if(!L.length){$("list").innerHTML='<div class="empty">'+(tab=="f"&&!q?"Список пуст. Нажми ☆ у нужного товара, и он будет здесь.":D.items.length?"Ничего не найдено":"Склад пуст. Нажми «Добавить товар».")+'</div>';return}
+ $("list").innerHTML=L.map(function(i){
+  return '<div class="it'+(i.q<=0?" out":"")+'"><div class="hd"><button class="star'+(i.f?" on":"")+'" data-f="'+i.id+'" aria-label="В список «Взять»">'+(i.f?"★":"☆")+'</button><div class="t"><b>'+esc(i.n)+'</b><small>'+esc(i.c)+(i.u?(i.c?" · ":"")+esc(i.u):"")+'</small></div><button class="ed" data-e="'+i.id+'">Изменить</button></div>'
+  +(i.w?'<div class="note">Где лежит: '+esc(i.w)+'</div>':"")+(i.d?'<div class="note">Обновлено: '+new Date(i.d).toLocaleDateString("ru-RU")+'</div>':"")
+  +'<div class="row2">'+(i.q<=0?'<span class="out-t">Нет в наличии</span>':'<span></span>')+'<div class="st"><button data-id="'+i.id+'" data-d="-1" aria-label="Минус">−</button><b>'+i.q+'</b><button data-id="'+i.id+'" data-d="1" aria-label="Плюс">+</button></div></div></div>'}).join("")}
+$("list").addEventListener("click",function(e){var b=e.target,f=b.getAttribute("data-f"),ed=b.getAttribute("data-e"),id=b.getAttribute("data-id");
+ if(f){var w=find(f);w.f=!w.f;save();render();return}
+ if(ed){openEdit(ed);return}
+ if(id){var it=find(id),d=parseInt(b.getAttribute("data-d"),10);if(it.q+d<0)return;it.q+=d;it.d=Date.now();save();render()}});
+$("tabs").addEventListener("click",function(e){var t=e.target.getAttribute("data-t");if(t){tab=t;render()}});
+$("chips").addEventListener("click",function(e){var c=e.target.getAttribute("data-c");if(c!==null){cat=c;render()}});
+$("q").addEventListener("input",render);
+function openEdit(id){editId=id;var i=id?find(id):{n:"",c:"",u:"",q:1,w:""};
+ $("et").textContent=id?"Изменить товар":"Новый товар";$("fn").value=i.n;$("fc").value=i.c||"";$("fu").value=i.u||"";$("fq").value=i.q;$("fw").value=i.w||"";
+ $("del").style.display=id?"block":"none";$("ed").showModal()}
+$("add").addEventListener("click",function(){openEdit(null)});
+$("cx").addEventListener("click",function(){$("ed").close()});
+$("ef").addEventListener("submit",function(e){e.preventDefault();
+ var o={n:$("fn").value.trim(),c:$("fc").value.trim(),u:$("fu").value,q:num($("fq").value),w:$("fw").value.trim()};
+ if(!o.n)return;
+ if(editId){var i=find(editId);for(var k in o)i[k]=o[k];i.d=Date.now()}else{o.id="i"+Date.now()+Math.floor(Math.random()*1000);o.f=false;o.d=Date.now();D.items.unshift(o)}
+ save();$("ed").close();render()});
+$("del").addEventListener("click",function(){if(!confirm("Удалить этот товар?"))return;D.items=D.items.filter(function(x){return x.id!=editId});save();$("ed").close();render()});
+if(D.items.some(function(i){return i.f}))tab="f";
+render();
+if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script></body></html>
